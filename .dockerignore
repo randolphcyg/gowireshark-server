@@ -1,0 +1,16 @@
+.git
+.gitignore
+.dockerignore
+.idea/
+pcaps/
+extracted_files/
+*.pcap
+*.pcapng
+*.cap
+*.exe
+*.test
+*.out
+*.tar.gz
+*.md
+docker-compose.yml
+nginx.conf

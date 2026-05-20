@@ -1,0 +1,8 @@
+/server
+.DS_Store
+.idea/
+pcaps/
+*.exe
+*.test
+*.out
+*.tar.gz
