@@ -7,10 +7,8 @@ require (
 	github.com/gin-gonic/gin v1.12.0
 	github.com/google/gopacket v1.1.19
 	github.com/randolphcyg/gocapture v0.1.0
-	github.com/randolphcyg/gowireshark v0.2.0
+	github.com/randolphcyg/gowireshark v0.2.1
 )
-
-replace github.com/randolphcyg/gowireshark => ../gowireshark
 
 require (
 	github.com/bytedance/gopkg v0.1.3 // indirect

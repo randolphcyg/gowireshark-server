@@ -208,18 +208,18 @@ func main() {
 // --- Request DTOs ---
 
 type baseRequest struct {
-	Filepath       string                     `json:"filepath" binding:"required"`
-	IsDebug        bool                       `json:"isDebug"`
-	IgnoreErr      bool                       `json:"ignoreErr"`
-	Filter         string                     `json:"filter"`
-	DecodeAs       []gowireshark.DecodeAsRule `json:"decodeAs"`
-	Preferences    []gowireshark.Preference   `json:"preferences"`
-	Profile        string                     `json:"profile"`
-	ParseMode      string                     `json:"parseMode"`
-	SelectedLayers []string                   `json:"selectedLayers"`
-	OutputFields   []string                   `json:"outputFields"`
-	Compact        bool                       `json:"compact"`
-	RawJSON        bool                       `json:"rawJSON"`
+	Filepath       string                            `json:"filepath" binding:"required"`
+	IsDebug        bool                              `json:"isDebug"`
+	IgnoreErr      bool                              `json:"ignoreErr"`
+	Filter         string                            `json:"filter"`
+	DecodeAs       []gowireshark.DecodeAsRule        `json:"decodeAs"`
+	Preferences    []gowireshark.Preference          `json:"preferences"`
+	Profile        string                            `json:"profile"`
+	ParseMode      string                            `json:"parseMode"`
+	SelectedLayers []string                          `json:"selectedLayers"`
+	OutputFields   []string                          `json:"outputFields"`
+	Compact        bool                              `json:"compact"`
+	RawJSON        bool                              `json:"rawJSON"`
 	NameResolution *gowireshark.NameResolutionConfig `json:"nameResolution"`
 }
 
@@ -363,7 +363,7 @@ func (m *offlineSessionManager) Do(req baseRequest, fn func(s *gowireshark.Sessi
 		if m.session != nil {
 			m.session.Close()
 		}
-		s, err := gowireshark.OpenSession(req.Filepath, req.toSessionOpts()...)
+		s, err := gowireshark.OpenSessionContext(context.Background(), req.Filepath, req.toSessionOpts()...)
 		if err != nil {
 			m.session = nil
 			m.key = ""
@@ -524,7 +524,12 @@ type PageData struct {
 // --- System Handlers ---
 
 func getWiresharkVersion(c *gin.Context) {
-	Success(c, gin.H{"version": gowireshark.Version()})
+	v, err := gowireshark.RuntimeVersion(c.Request.Context())
+	if err != nil {
+		HandleError(c, http.StatusInternalServerError, "version info failed", err)
+		return
+	}
+	Success(c, gin.H{"version": v})
 }
 
 func getInterfaces(c *gin.Context) {
@@ -590,7 +595,7 @@ func suggestFilter(c *gin.Context) {
 		return
 	}
 
-	fields, err := gowireshark.SuggestFields(prefix, limit)
+	fields, err := gowireshark.RuntimeSuggestFields(c.Request.Context(), prefix, limit)
 	if err != nil {
 		HandleError(c, http.StatusInternalServerError, "suggest fields failed", err)
 		return
@@ -607,7 +612,7 @@ func suggestFilter(c *gin.Context) {
 // --- Metadata Handlers ---
 
 func getProtocols(c *gin.Context) {
-	protos, err := gowireshark.Protocols()
+	protos, err := gowireshark.RuntimeProtocols(c.Request.Context())
 	if err != nil {
 		HandleError(c, http.StatusInternalServerError, "protocols failed", err)
 		return
@@ -616,7 +621,7 @@ func getProtocols(c *gin.Context) {
 }
 
 func getFields(c *gin.Context) {
-	fields, err := gowireshark.Fields()
+	fields, err := gowireshark.RuntimeFields(c.Request.Context())
 	if err != nil {
 		HandleError(c, http.StatusInternalServerError, "fields failed", err)
 		return
@@ -782,7 +787,7 @@ func getFramesByIdxs(c *gin.Context) {
 		return
 	}
 	err := offlineMgr.Do(req.baseRequest, func(s *gowireshark.Session) error {
-		frames, err := s.FramesByIndices(req.FrameIdxs)
+		frames, err := s.Frames(req.FrameIdxs)
 		if err != nil {
 			return err
 		}
@@ -801,7 +806,7 @@ func getFrameHex(c *gin.Context) {
 		return
 	}
 	err := offlineMgr.Do(req.baseRequest, func(s *gowireshark.Session) error {
-		hexData, err := s.HexDataByIndex(req.FrameIdx)
+		hexData, err := s.HexData(req.FrameIdx)
 		if err != nil {
 			return err
 		}
@@ -859,7 +864,7 @@ func getStreams(c *gin.Context) {
 		for i, st := range streams {
 			out[i] = streamOut{
 				StreamSummary: st,
-				Followable:   st.StreamID >= 0,
+				Followable:    st.StreamID >= 0,
 			}
 			if st.StreamID >= 0 {
 				out[i].FollowFilter = fmt.Sprintf("%s.stream eq %d", st.Protocol, st.StreamID)
@@ -1213,7 +1218,7 @@ func exportFramesToFile(c *gin.Context) {
 			return
 		}
 		defer f.Close()
-		n, writeErr = gowireshark.WriteFramesJSONL(req.Filepath, f, req.toOptions()...)
+		n, writeErr = gowireshark.WriteFrames(req.Filepath, f, req.toOptions()...)
 	} else {
 		frames, err := gowireshark.Frames(req.Filepath, req.toOptions()...)
 		if err != nil {
@@ -1627,7 +1632,7 @@ func mapError(err error) int {
 	if err == nil {
 		return http.StatusOK
 	}
-	if errors.Is(err, gowireshark.ErrFieldNotFound) {
+	if errors.Is(err, gowireshark.ErrInvalidField) {
 		return http.StatusNotFound
 	}
 	if errors.Is(err, gowireshark.ErrUnsupportedProtocol) {

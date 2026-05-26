@@ -57,6 +57,8 @@ github.com/quic-go/quic-go v0.59.0 h1:OLJkp1Mlm/aS7dpKgTc6cnpynnD2Xg7C1pwL6vy/SA
 github.com/quic-go/quic-go v0.59.0/go.mod h1:upnsH4Ju1YkqpLXC305eW3yDZ4NfnNbmQRCMWS58IKU=
 github.com/randolphcyg/gocapture v0.1.0 h1:Rism31eGTvIGeEMJ24yDsgXCNdIx5Pr2uJHC36AnGPs=
 github.com/randolphcyg/gocapture v0.1.0/go.mod h1:nGPg1UJD5/t4/6dbf9Kul7/C6uUarFfdc6xrOQ9SBu4=
+github.com/randolphcyg/gowireshark v0.2.1 h1:aRQIwD9C9RLol6ja+D17CWhZPv801IRN9aKW0rZfCDY=
+github.com/randolphcyg/gowireshark v0.2.1/go.mod h1:Py3cGKrdCbruGKopQXyKTH/BjJM7GxSvP+kd4aiSKDQ=
 github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=
 github.com/stretchr/objx v0.4.0/go.mod h1:YvHI0jy2hoMjB+UWwv71VJQ9isScKT/TqJzVSSt89Yw=
 github.com/stretchr/objx v0.5.0/go.mod h1:Yh+to48EsGEfYuaHDzXPcE3xhTkx73EhmCGUpEOglKo=

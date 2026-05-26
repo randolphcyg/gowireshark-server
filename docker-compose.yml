@@ -1,6 +1,6 @@
 services:
   gowireshark:
-    image: gowireshark:latest
+    image: gowireshark:1.0
     platform: linux/amd64
     build:
       context: .

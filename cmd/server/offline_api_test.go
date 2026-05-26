@@ -146,6 +146,7 @@ func TestSequentialOfflineAPI(t *testing.T) {
 	})
 
 	t.Run("frames_idxs", func(t *testing.T) {
+		offlineMgr.close()
 		req := struct {
 			baseRequest
 			FrameIdxs []int `json:"frameIdxs"`
